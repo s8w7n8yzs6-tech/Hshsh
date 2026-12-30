@@ -2,6 +2,10 @@
 import json, os
 from cenarios import *
 FPS = 24; CAUDA = 12   # quadros extras p/ fusão entre cenas
+def deriva(N, t, d):  # nuvens: posição pelo tempo, nunca acumulada (retomar o render no meio do plano não pode deslocá-las)
+    for n in N:
+        if 'x0' not in n: n['x0'] = n.location.x
+        n.location.x = n['x0']+(round(t*24)+1)*d
 # nome: (quadro inicial, quadro final)
 PLANOS = dict(p1a=(0, 100), p1b=(100, 160), p1c=(160, 204),
               p2a=(204, 304), p2b=(304, 384), p2c=(384, 462), p2d=(462, 538),
@@ -81,7 +85,7 @@ def p1c():
     T, A, N = _c1()
     def q(t, u, f):
         for B, x in ((A, -.58), (T, .58)): B.pose((x, 0, 0), math.pi, cab=(0, -.38, 0), resp=math.sin(t*2+x))
-        for i, n in enumerate(N): n.location.x += .06
+        deriva(N, t, .06)
         k = suave(u); camera((0, -3.4, .75), lerp((0, 10, 3.6), (0, 10, 6.6), k), lerp(24, 27, k))
     return q
 
@@ -223,7 +227,7 @@ def p3f():
     tr, T = _sobe(.6, 15, .5, 'mega', lambda: dourado((.6, .75, .2), (-.4, -.8, .55)), 'NÍVEL 3'); N = [nuvem((-3+5*i, 8, 6+1.5*i), 1.8, i) for i in range(4)]
     def q(t, u, f):
         d = t*1.25; x = -.4+d; T.anda(tr.pos(-.4), d, .44, chao=tr.chao, cab=(-.3, -.08, 0), pisca=pisca(t))
-        for n in N: n.location.x += .02
+        deriva(N, t, .02)
         camera((x+1.0-.6*u, -5.2, tr.h(x)+1.9-.5*u), (x+.5, 0, tr.h(x)+1.3), 30)
     return q
 
@@ -244,7 +248,7 @@ def p4a():
         mao = tuple(('m', V((-.40 if i == 0 else .34, -.24-.14*mz[i][1], base+1.80+mz[i][0]-.05))) for i in range(2))
         yb = -.62; pes = tuple(((-1 if i == 0 else 1)*-.20*-1, -.34+.12*pz[i][1], (base+.30+pz[i][0]*1.0)-(z), -.75) for i in range(2))
         T.pose((sway, yb, z), math.pi, inclina=.02, agacha=.10, tomba=sway*.8, cab=(.35*math.sin(t*.9), -.30, 0), maos=mao, pes=pes, polo=((-1.2, .2, -.8), (1.2, .2, -.8)), pisca=pisca(t))
-        for i, n in enumerate(N): n.location.x += .012
+        deriva(N, t, .012)
         k = suave(u); camera(lerp((2.6, -4.4, z-.9), (1.9, -4.6, z+2.4), k), (.0, -.3, z+1.25), 30)
     return q
 def p4b():
@@ -279,7 +283,7 @@ def p4d():
         for j, B, e, v in ((ia-1, A, 4.2, .45), (it-1, T, 4.2, .7)):
             k = j+t*v; i = int(k); a, b = W @ T_[i], W @ T_[i+1]; pos = a.lerp(b, k-i)+V((0, -1.1, .5)); d = b-a; ph = t*4.2; sw = math.sin(ph)
             B.pose(tuple(pos), math.atan2(d.x, -d.y), inclina=.15, escala=e, gira=.1*sw, agacha=.05, pes=((-.105, -.2*sw, .1*max(0, math.cos(ph))), (.105, .2*sw, .1*max(0, -math.cos(ph)))), maos=((-.31, .17*sw, .08), (.31, -.17*sw, .08)))
-        for n in N: n.location.x += .03
+        deriva(N, t, .03)
         k = suave(u); camera(lerp((7, -26, 0), (-3, -27, 17), k), lerp((-1, 40, 4), (0, 40, 11), k), 33)
     return q
 
