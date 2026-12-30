@@ -62,7 +62,7 @@ def p1a():
     def q(t, u, f):
         for n, x in zip(N, X): n.location.x = x+t*1.6
         for B, x, o in ((A, -.62, 0), (T, .62, .9)):
-            B.anda(lambda d, x=x: (x, -2.6+d, 0), min(t, 2.6)*.85+o*.1 if t < 2.6 else 2.6*.85+o*.1) if t < 2.6 else B.pose((x, -2.6+2.6*.85+o*.1, 0), math.pi, cab=(0, -.32*suave(t, 2.7, 3.4), 0), resp=math.sin(t*2))
+            B.anda(lambda d, x=x: (x, -2.6+d, 0), min(t, 2.6)*.85+o*.1, pare=suave(t, 2.6, 3.0), cab=(0, -.32*suave(t, 2.7, 3.4), 0), resp=math.sin(t*2)*suave(t, 2.6, 3))
         k = suave(u); camera(lerp((0, -9.5, 6.2), (0, -7.6, 1.5), k), lerp((0, 60, 30), (0, 40, 10.8), k), 25)
     return q
 def p1b():
@@ -98,7 +98,7 @@ def p2b():
     p = Peca(); cb = mat('cabo', (120, 78, 46), .8); p.add(caixa((0, 0, .35), (.035, .035, .7)), cb); p.add(prisma([(-.2, .62), (0, .72), (.2, .64), (.2, .69), (0, .78), (-.2, .69)], -.02, .02), mat('aco', (190, 200, 212), .3, metal=.6)); pic = p.obj('pic', .006); luz_area((0, -4, h+3), (1, 0, h+1), 70, (255, 224, 196), 2.5)
     def q(t, u, f):
         g = suave(t, 1.75, 2.3)
-        A.pose((1, 0, h), R_(18), cab=(.15, .20*(1-g), 0), maos=((-.12, -.33, .30), (.13, -.33, .30) if g < .01 else lerp((.13, -.33, .30), (.36, -.30, .42), g)), agacha=.02, mao_rot=((.5, -1, 0), None if g > .5 else (-.5, -1, 0)), pisca=pisca(t, 1), sobr=.8*suave(t, .6, 1), resp=math.sin(t*2), sorriso=1.3,
+        A.pose((1, 0, h), R_(18), cab=(.15, .20*(1-g), 0), maos=((-.12, -.33, .30), (.13, -.33, .30) if g < .01 else lerp((.13, -.33, .30), (.36, -.30, .42), g)), agacha=.02, mao_rot=((.5, -1, 0), (-.5, -1, 0, 1-g)), pisca=pisca(t, 1), sobr=.8*suave(t, .6, 1), resp=math.sin(t*2), sorriso=1.3,
                pes=((-.115, 0, tr.h(.9)-h), (.115, 0, tr.h(1.1)-h)))
         W = M.Translation((1, 0, h)) @ M.Rotation(R_(18), 4, 'Z')
         for i, c in enumerate(C):
@@ -121,7 +121,7 @@ def p2d():
     dourado((-.35, .9, .16), (-.8, -.3, .5)); tr = Trilha(.24, .5, 9, parede=0, x1=20); m = montanha((-16, 175, -28), .95, giro=2.2); trilha_montanha(m); mar_nuvens(-10, 40, 160, 90, 16); A = Boneco('azul', 'pequena'); h = tr.h(0); horizonte(-34, 300, 5)
     luz_area((-2, -4, h+3), (0, 0, h+1.2), 60, (255, 206, 160), 2.5)
     def q(t, u, f):
-        k = suave(t, .5, 1.5); v = suave(t, 1.3, 2.9)
+        k = suave(t, .5, 1.5); v = suave(t, .5, 3.6)
         A.pose((0, 0, h), lerp(R_(35), R_(150), k), cab=(.45*k*(1-.5*k), lerp(.12, -.34, k), 0), maos=(None, lerp((.32, -.03, .02), (.26, -.12, .1), k)), pisca=pisca(t, .5), sobr=.6*k, resp=math.sin(t*2.5)*1.5, pes=((-.115, 0, 0), (.115, 0, 0)))
         camera(lerp((.9, -3.1, h+1.5), (.75, -4.6, h+.95), v), lerp((0, 0, h+1.35), (-.3, 6, h+4.1), v), lerp(38, 27, v))
     return q
@@ -142,23 +142,21 @@ def p3a():
     dia((.5, .85, .22), (-.55, -.75, .6), dens=.004); _camp(); placa(0, 1.75, 0, ['MESA', 'PROPRIETÁRIA'], 2.1, .92, .27, h=2.35, cor=(44, 52, 88), corTx=(255, 206, 96))
     horizonte(-20, 220, 6); montanha((20, 160, -30), .8, giro=.6, res=100); T = Boneco('thiago', 'grande'); E1 = Boneco('equipe1'); E2 = Boneco('equipe2'); [nuvem((x, 60, z), 7, i) for i, (x, z) in enumerate(((-25, 26), (22, 32)))]
     def q(t, u, f):
-        d = min(t*1.05, 2.45); y = -3.6
-        if t*1.05 < 2.45: T.anda(lambda d: (-.05, y+d, 0), d, .40)
-        else: T.pose((-.05, y+2.45, 0), math.pi, cab=(0, -.12, 0), resp=math.sin(t*2))
+        d = min(t*1.05, 2.62); y = -3.77; r = suave(t, 2.62/1.05, 2.85)  # para com os pés lado a lado
+        T.anda(lambda d: (-.05, y+d, 0), d, .40, pare=r, cab=(0, -.12*r, 0), resp=math.sin(t*2)*r)
         E1.pose((-1.0, .55, 0), R_(12), maos=(None, lerp((.32, -.03, .02), (.46, -.12, .72+.06*math.sin(t*9)), suave(t, .5, .9))), sorriso=1.3, pisca=pisca(t), fala=0)
         E2.pose((1.05, .6, 0), R_(-14), maos=('cintura', 'cintura'), sorriso=1.2, pisca=pisca(t, 1), cab=(-.1, 0, 0))
         k = suave(u); camera(lerp((1.5, -8.2, 2.9), (.55, -6.2, 1.75), k), lerp((0, 1, 1.9), (0, .5, 1.62), k), 32)
     return q
 def p3b():
-    dia((.5, .85, .22), (-.55, -.75, .6), dens=.004); _camp(); T = Boneco('thiago'); G = Boneco('thiago', 'mega'); E1 = Boneco('equipe1', 'mega'); mo = E1.mochila; O = Boneco('azul', 'grande'); O.pose((0, 0, -20)); O.mochila.matrix_basis = M.Translation((1.25, .55, .08)) @ M.Rotation(2.6, 4, 'Z'); horizonte(-20, 220, 6); luz_area((0, -4, 3), (0, 0, 1.2), 70, (255, 224, 196), 2.5)
+    dia((.5, .85, .22), (-.55, -.75, .6), dens=.004); _camp(); T = Boneco('thiago'); E1 = Boneco('equipe1', 'mega'); mo = E1.mochila; O = Boneco('azul', 'grande'); O.pose((0, 0, -20)); O.mochila.matrix_basis = M.Translation((1.25, .55, .08)) @ M.Rotation(2.6, 4, 'Z'); horizonte(-20, 220, 6); luz_area((0, -4, 3), (0, 0, 1.2), 70, (255, 224, 196), 2.5)
     def q(t, u, f):
-        k = suave(t, .15, .85); tr = t > 1.05; F = V((0, 0, -20))
-        for B in (T, G): B.pose(F)
-        P = T if not tr else G; x = .52
-        a = suave(t, .5, .95) if not tr else 1-suave(t, 1.1, 1.45)
-        P.pose((x, 0, 0), R_(-52) if not tr else lerp(R_(-52), R_(-12), suave(t, 1.05, 1.5)), cab=(-.1, 0, 0), maos=tuple(lerp((sx*.32, -.03, .02), (sx*.17, -.40, .34), a) for sx in (-1, 1)) if not tr else tuple(lerp((sx*.2, -.24, .42), (sx*.17, -.22, .47), a) for sx in (-1, 1)), sorriso=1.35, pisca=pisca(t, .4), sobr=.6, agacha=.03*a)
-        E1.pose((-.62, 0, 0), R_(52), maos=tuple(lerp((sx*.17, -.33, .30), (sx*.17, -.42, .34), k) for sx in (-1, 1)) if not tr else (None, None), sorriso=1.3, pisca=pisca(t))
-        mo.matrix_basis = (M.Translation(lerp((-.30, -.15, 1.0-.38), (.02, -.12, 1.05-.38), k)) @ M.Rotation(R_(150), 4, 'Z')) if not tr else M.Translation(F)
+        k = suave(t, .15, .8); g = suave(t, .85, 1.6); r = suave(t, .95, 1.55); pega = suave(t, .45, .85); x = .52
+        # o guia entrega e a mochila voa num arco até as costas (antes ela trocava de mãos num quadro só)
+        T.pose((x, 0, 0), lerp(R_(-52), R_(-12), r), cab=(-.1, 0, 0), maos=tuple(lerp(lerp((sx*.32, -.03, .02), (sx*.17, -.40, .34), pega), (sx*.17, -.24, .46), r) for sx in (-1, 1)), sorriso=1.35, pisca=pisca(t, .4), sobr=.6, agacha=.03*pega*(1-r))
+        E1.pose((-.62, 0, 0), R_(52), maos=tuple(lerp(lerp((sx*.17, -.33, .30), (sx*.17, -.42, .34), k), (sx*.32, -.03, .02), suave(t, .95, 1.4)) for sx in (-1, 1)), sorriso=1.3, pisca=pisca(t))
+        p0 = V(lerp((-.30, -.15, .62), (.02, -.12, .67), k)); C = T.P['tronco'].matrix_basis; arco = math.sin(math.pi*g)
+        mo.matrix_basis = M.Translation(p0.lerp(C.translation, g)+V((-.10*arco, .10*arco, .95*arco))) @ M.Rotation(lerp(R_(150), R_(-12), g), 4, 'Z')
         camera(lerp((.1, -4.4, 1.55), (.15, -3.9, 1.45), u), (.02, 0, 1.15), 36)
     return q
 def _sobe(alt, seed, incl, moch, ceu_fn, nivel=None):
@@ -193,7 +191,7 @@ def p3d():
         for c, (vx, vy, vz, a, t0) in zip(C, K):
             s = max(0, t-t0); z = .45+vz*s-3.6*s*s; poe(c, (-.62+vx*s, -.42+vy*s, max(.03, z)), a+t*6*(z > .03), .9 if s > 0 else 0, a if z > .03 else 1.57)
         k = suave(t, 1.0, 1.6); m = tuple(lerp((sx*.32, -.03, .05), (sx*.13, -.34, .32), k) for sx in (-1, 1)); up = suave(t, 2.3, 2.8)
-        T.pose((.42, .0, 0), lerp(R_(-38), R_(2), k), cab=(.0, lerp(.28, .25, k)*(1-up), 0), maos=m, agacha=.02+.02*abs(math.sin(t*6))*(1-k), sorriso=1.5, sobr=.9*suave(t, .5, .9), pisca=pisca(t, .9), resp=math.sin(t*2), mao_rot=((.5, -1, .1), (-.5, -1, .1)) if k > .5 else (None, None))
+        T.pose((.42, .0, 0), lerp(R_(-38), R_(2), k), cab=(.0, lerp(.28, .25, k)*(1-up), 0), maos=m, agacha=.02+.02*abs(math.sin(t*6))*(1-k), sorriso=1.5, sobr=.9*suave(t, .5, .9), pisca=pisca(t, .9), resp=math.sin(t*2), mao_rot=((.5, -1, .1, k), (-.5, -1, .1, k)))
         nota.matrix_basis = M.Translation((.42, -.43, 1.08)) @ M.Rotation(.1, 4, 'Z') @ M.Rotation(.5, 4, 'X') @ M.Scale(max(.001, pop(t, 1.25, .35)), 4)
         v = suave(t, .9, 2.4); camera(lerp((.0, -5.3, 1.75), (.32, -3.0, 1.50), v), lerp((-.05, 0, 1.25), (.36, 0, 1.36), v), 34)
     return q
@@ -293,9 +291,9 @@ def _cume(sol=(.10, .97, .10), lamp=(-.6, -.6, .5)):
 def p5a():
     _cume(); T = Boneco('thiago', 'mega')
     def q(t, u, f):
-        d = min(t*.95, 1.9)
-        if t*.95 < 1.9: T.anda(lambda d: (-.1, -1.6+d, 0), d, .40, cab=(0, -.05, 0))
-        else: k = suave(t, 2.1, 3.0); T.pose((-.1, .3, 0), math.pi, cab=(.45*math.sin((t-2.1)*1.1), -.05, 0), maos=tuple(lerp((sx*.32, -.03, .02), (sx*.62, -.05, .55), k) for sx in (-1, 1)) if 0 else (('cintura', 'cintura') if t > 2.4 else (None, None)), resp=math.sin(t*2))
+        d = min(t*.95, 1.82); r = suave(t, 1.82/.95, 2.3); k = suave(t, 2.15, 2.9)
+        T.anda(lambda d: (-.1, -1.6+d, 0), d, .40, pare=r, cab=(.45*math.sin(max(0, t-2.1)*1.1)*suave(t, 2.1, 2.8), -.05, 0), resp=math.sin(t*2)*r, polo=tuple(lerp((sx*.45, 1, -.25), (sx*1.6, .5, 0), k) for sx in (-1, 1)),
+               **({} if k <= 0 else dict(maos=tuple(lerp((sx*.32, -.03, .02), (sx*.235, -.08, .10), k) for sx in (-1, 1)))))
         k = suave(u); camera(lerp((.35, -5.0, 1.35), (-.6, -7.0, 3.2), k), lerp((0, 4, 1.7), (0, 6, .9), k), lerp(29, 25, k))
     return q
 def p5b():
@@ -308,7 +306,7 @@ def p5c():
     _cume((-.28, .95, .13)); T = Boneco('thiago', 'mega'); luz_area((1.8, -4, 2.8), (0, 0, 1.4), 95, (255, 216, 176), 2.2)
     def q(t, u, f):
         k = suave(t, .1, .95); b = suave(t, 2.0, 2.5)*(1-suave(t, 3.9, 4.3)); mv = math.sin(t*4)*.03
-        T.pose((0, 0, 0), lerp(math.pi, 2*math.pi+.08, k), cab=(.35*math.sin(k*math.pi), .02*math.sin(t*3), .03*math.sin(t*1.7)), maos=('cintura', lerp((.235, -.08, .10), (.30, -.36, .36+mv), b)), fala=voz(f), sorriso=1.2, sobr=.35+.4*voz(f), pisca=pisca(t, .3), resp=math.sin(t*2), mao_rot=(None, (.35, -1, .55) if b > .3 else None), polo=((-1.6, .5, 0), (1.6, .5, -.4)))
+        T.pose((0, 0, 0), lerp(math.pi, 2*math.pi+.08, k), cab=(.35*math.sin(k*math.pi), .02*math.sin(t*3), .03*math.sin(t*1.7)), maos=('cintura', lerp((.235, -.08, .10), (.30, -.36, .36+mv), b)), fala=voz(f), sorriso=1.2, sobr=.35+.4*voz(f), pisca=pisca(t, .3), resp=math.sin(t*2), mao_rot=(None, (.35, -1, .55, b)), polo=((-1.6, .5, 0), (1.6, .5, -.4)))
         camera(lerp((.5, -4.5, 1.6), (.12, -2.65, 1.58), suave(u, 0, .95)), lerp((0, 0, 1.35), (0, 0, 1.47), suave(u)), 34)
     return q
 
@@ -331,7 +329,7 @@ def p6b():
         for m in S: m.tempo(t+7)
         v = voz(f); g = .04*math.sin(t*4.4); a = suave(t, .2, .7); b = suave(t, 4.3, 4.9)
         T.pose((0, -.45, 0), .02+.05*math.sin(t*1.1), cab=(.06*math.sin(t*1.9), .03*math.sin(t*3.1), .04*math.sin(t*1.4)), fala=v, sorriso=1.2, sobr=.3+.6*v, pisca=pisca(t, 1.2), resp=math.sin(t*2),
-               maos=tuple(lerp((sx*.32, -.03, .02), (sx*(.31+.03*math.sin(t*2.6+sx)), -.36, .32+g*sx), a) for sx in (-1, 1)), mao_rot=((-.45, -1, .35), (.45, -1, .35)) if a > .4 else (None, None))
+               maos=tuple(lerp((sx*.32, -.03, .02), (sx*(.31+.03*math.sin(t*2.6+sx)), -.36, .32+g*sx), a) for sx in (-1, 1)), mao_rot=((-.45, -1, .35, a), (.45, -1, .35, a)))
         camera(lerp((.35, -4.8, 1.5), (-.2, -4.2, 1.5), suave(u)), (0, 0, 1.66), 32)
     return q
 def p6c():
@@ -340,6 +338,6 @@ def p6c():
         for m in S: m.tempo(t+12.5)
         v = voz(f); a = suave(t, .15, .6); k = abs(math.sin(t*3.6))*.085*a
         T.pose((0, -.45, 0), .0, cab=(.05*math.sin(t*1.9), .05+.04*math.sin(t*3.6), .05*math.sin(t*1.6)), fala=v, sorriso=1.45, sobr=.5+.5*v, pisca=pisca(t, .2), resp=math.sin(t*2), inclina=.05*a,
-               maos=tuple(lerp((sx*.31, -.2, .2), (sx*.21, -.42, .46-k), a) for sx in (-1, 1)), mao_rot=((.12, -.12, -1), (-.12, -.12, -1)) if a > .3 else (None, None), dedo=(a, a), polo=((-1.3, .4, .1), (1.3, .4, .1)))
+               maos=tuple(lerp((sx*.31, -.2, .2), (sx*.21, -.42, .46-k), a) for sx in (-1, 1)), mao_rot=((.12, -.12, -1, a), (-.12, -.12, -1, a)), dedo=(a, a), polo=((-1.3, .4, .1), (1.3, .4, .1)))
         camera(lerp((0, -4.2, 1.5), (0, -3.9, 1.5), suave(u)), lerp((0, -.45, 1.41), (0, -.45, 1.45), suave(u)), 33)   # cabeça sempre abaixo do cartão
     return q

@@ -212,7 +212,8 @@ class Boneco:
             put(f'braco{i}', osso(S, E, bx, by)); put(f'anteb{i}', osso(E, W, bx, by))
             d = (W-E).normalized()
             mr = mao_rot[i]
-            hm = osso(W, W+d if mr is None else W+(Tr @ V(mr)), bx, by)
+            w = 0 if mr is None else (mr[3] if len(mr) > 3 else 1)  # 4º valor = peso, para a mão girar aos poucos
+            hm = osso(W, W+(d if w <= 0 else d*(1-w)+(Tr @ V(mr[:3])).normalized()*w), bx, by)
             esconde = a and maos[i] == 'bolso'
             put(f'mao{i}', hm)
             put(f'dedo{i}', hm @ M.Translation((0, -.02, -.10)) @ M.Scale(max(.01, dedo[i]), 4))
@@ -225,7 +226,7 @@ class Boneco:
             put(f'coxa{i}', osso(q, K, V((1, 0, 0)), V((0, 1, 0)))); put(f'canela{i}', osso(K, A, V((1, 0, 0)), V((0, 1, 0))))
             put(f'pe{i}', M.Translation(A-F.translation) @ F)
 
-    def anda(s, pos_fn, d, passo=.42, rumo=None, balanco=1.0, chao=None, **k):
+    def anda(s, pos_fn, d, passo=.42, rumo=None, balanco=1.0, chao=None, pare=0, **k):
         """Caminhada: d = distância percorrida; pos_fn(d) -> (x,y,z); chao(x,y)->z apoia os pés."""
         p = V(pos_fn(d)); q = V(pos_fn(d+.05)); dirv = (q-p); h = math.atan2(dirv.x, -dirv.y) if rumo is None else rumo
         incl = dirv.z/max(1e-4, math.hypot(dirv.x, dirv.y))
@@ -242,6 +243,10 @@ class Boneco:
                   maos=((-.31, -.06+.17*sw, .06+.05*abs(sw)), (.31, -.06-.17*sw, .06+.05*abs(sw))))
         kw.update({a: b for a, b in k.items() if a != 'maos'})
         if 'maos' in k: kw['maos'] = tuple(n if n is not None else o for n, o in zip(k['maos'], kw['maos']))
+        if pare > 0:  # assenta do passo para a pose parada, sem estalo
+            kw['pes'] = [tuple(lerp(a, (sx*.115, 0, 0, 0), pare)) for sx, a in zip((-1, 1), pes)]
+            kw['maos'] = tuple(lerp(a, (sx*.32, -.03, .02), pare) if a[0] != 'm' else a for sx, a in zip((-1, 1), kw['maos']))
+            for c in ('agacha', 'inclina', 'gira'): kw[c] *= 1-pare
         s.pose(tuple(p), h, **kw)
 
 def aro(r, e, n=12):

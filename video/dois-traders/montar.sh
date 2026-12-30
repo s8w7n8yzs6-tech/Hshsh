@@ -1,5 +1,5 @@
 #!/bin/bash
-# montar.sh <quadros> <mix.wav> <saida.mp4>: pós em 4 processos + concatenação + áudio em -14 LUFS
+# montar.sh <quadros> <mix.wav> <saida.mp4>: pós em 4K em 4 processos + concatenação + áudio em -14 LUFS
 set -e; cd "$(dirname "$0")"; PY=${PY:-python3}; T=$(mktemp -d)
 for i in 0 1 2 3; do $PY pos.py "$1" $T/p$i.mp4 $((i*450)) $((i*450+450)) & P="$P $!"; echo "file '$T/p$i.mp4'" >> $T/l.txt; done
 for p in $P; do wait $p; done

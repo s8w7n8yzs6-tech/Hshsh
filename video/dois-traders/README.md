@@ -19,7 +19,7 @@ Vídeo vertical 1080×1920, 24 fps, 75 s. Animação 3D low-poly feita por códi
 pip install bpy kokoro-onnx soundfile scipy numpy pillow opencv-python-headless
 # modelos: kokoro-v1.0.onnx e voices-v1.0.bin (releases de thewh1teagle/kokoro-onnx, tag model-files-v1.0)
 python narracao.py modelos nar && python labial.py nar env.json && python audio.py nar mix.wav
-python render.py p1a,p1b,p1c quadros --amostras 4 --env env.json   # repetir para todos os planos; retoma de onde parou
+python render.py p1a,p1b,p1c quadros --env env.json   # repetir para todos os planos; retoma de onde parou
 ./montar.sh quadros mix.wav dois-traders.mp4 && python legendas.py nar dois-traders.srt
 ```
 

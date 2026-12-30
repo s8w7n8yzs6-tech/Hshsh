@@ -210,14 +210,21 @@ class Monitor:
             me = bpy.data.meshes.new(c); o = bpy.data.objects.new(c, me); me.materials.append(mat(c, k, emit=1.5)); bpy.context.scene.collection.objects.link(o); o.matrix_basis = s.R; s.ob.append(o)
         me = bpy.data.meshes.new('media'); s.med = bpy.data.objects.new('media', me); me.materials.append(mat('media', (255, 196, 80), emit=1.5)); bpy.context.scene.collection.objects.link(s.med); s.med.matrix_basis = s.R; s.k = -1
     def tempo(s, t):
-        k = t*3.0  # velas por segundo/3 passos de formação
-        i0 = int(k/4) % 50; f = (k % 4)/4; vis = s.v[i0:i0+s.n]; a, b, hi, lo = vis[-1]; c = lerp(a, b, f)+.03*math.sin(t*5+s.w); vis = vis[:-1]+[(a, c, max(a, c, lerp(a, hi, f)), min(a, c, lerp(a, lo, f)))]
-        mn = min(v[3] for v in vis); mx = max(v[2] for v in vis); H = s.h*.80; Z = lambda v: (v-mn)/(mx-mn+1e-6)*H-H/2; dx = s.w*.94/s.n; g = [([], []), ([], [])]; med = []
-        for i, (o, c, hi, lo) in enumerate(vis):
-            x = -s.w*.47+(i+.5)*dx; q = g[0 if c >= o else 1]; z0, z1 = sorted((Z(o), Z(c))); z1 = max(z1, z0+.008)
-            for cx in (caixa((x, -.012, (z0+z1)/2), (dx*.66, .008, z1-z0)), caixa((x, -.010, (Z(hi)+Z(lo))/2), (dx*.12, .006, Z(hi)-Z(lo)+.002))):
-                n = len(q[0]); q[0].extend(cx[0]); q[1].extend(tuple(j+n for j in f_) for f_ in cx[1])
-            j = max(0, i-6); m = sum(v[1] for v in vis[j:i+1])/(i-j+1); med.append((x, -.018, Z(m)))
+        """rolagem contínua: nada de o gráfico inteiro pular uma vela de uma vez"""
+        k = t*.75; i0 = int(k) % 50; f = k % 1; n = s.n; D = s.v[i0:i0+n+1]; dx = s.w*.94/n; e = s.w*.47; cres = suave(f, 0, .5)
+        a, b, hi, lo = D[-1]; c = lerp(a, b, f)+.03*math.sin(t*5+s.w)*4*f*(1-f); D = D[:-1]+[(a, c, max(a, c, lerp(a, hi, f)), min(a, c, lerp(a, lo, f)))]
+        faixa = lambda q: (min(v[3] for v in q), max(v[2] for v in q)); r0, r1 = faixa(s.v[i0:i0+n]), faixa(s.v[i0+1:i0+n+1]); mn, mx = lerp(r0, r1, suave(f))
+        H = s.h*.80; Z = lambda v: max(-H*.56, min(H*.56, (v-mn)/(mx-mn+1e-6)*H-H/2)); g = [([], []), ([], [])]; med = []
+        for i, (o, c, hi, lo) in enumerate(D):
+            x = -e+(i+.5-f)*dx; lg = 1
+            if i == 0: lg = 1-f; x = max(x, -e-.2*dx)
+            if i == n: lg = cres; x = min(x, e+.2*dx)
+            q = g[0 if c >= o else 1]; z0, z1 = sorted((Z(o), Z(c))); z1 = max(z1, z0+.008)
+            if lg > .02:
+                for cx in (caixa((x, -.012, (z0+z1)/2), (dx*.66*lg, .008, z1-z0)), caixa((x, -.010, (Z(hi)+Z(lo))/2), (dx*.12*lg, .006, Z(hi)-Z(lo)+.002))):
+                    m = len(q[0]); q[0].extend(cx[0]); q[1].extend(tuple(j+m for j in f_) for f_ in cx[1])
+            h = [v[1] for v in s.v[max(0, i0+i-6):i0+i]]+[c]; med.append((x, -.018, Z(sum(h)/len(h))))
+        med[-1] = lerp(med[-2], med[-1], max(.01, cres)); med[0] = lerp(med[0], med[1], min(.99, f))
         for o, (v, f_) in zip(s.ob, g):
             o.data.clear_geometry(); o.data.from_pydata(v, [], f_)
         s.med.data.clear_geometry(); v, f_ = varre(med, [.012]*len(med), [.004]*len(med), up=(0, -1, 0)); s.med.data.from_pydata(v, [], f_)
