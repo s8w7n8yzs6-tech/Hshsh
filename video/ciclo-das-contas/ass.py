@@ -48,6 +48,7 @@ for a,b in((67,84),(98,113)):
     for i,x in enumerate(AV):E(4,a,b,'Aviso',r'{\an5\pos(540,%d)\fs%.1f}'%(268+(i-1)*z*1.36+1,z*K2)+x)
 # legenda palavra por palavra
 Z=76;Y=1372
+INI=sorted(w[1] for q in TL for s in q['s'] for w in s['words'])
 for sc in TL:
     for s in sc['s']:
         ch=[[]]
@@ -58,7 +59,7 @@ for sc in TL:
         for k in range(1,len(ch)):
             if len(ch[k])==1 and len(ch[k-1])>=3 and ch[k-1][-1][0][-1] not in ',.:!?':ch[k].insert(0,ch[k-1].pop())
         for ci,c in enumerate(ch):
-            end=ch[ci+1][0][1] if ci+1<len(ch) else s['t']+s['d']+.16
+            end=ch[ci+1][0][1] if ci+1<len(ch) else min([s['t']+s['d']+.16]+[v for v in INI if v>c[-1][1]+.02])  # não invade a frase seguinte
             for i,w in enumerate(c):
                 a=w[1];b=c[i+1][1] if i+1<len(c) else end
                 if b-a<.02:continue
