@@ -5,7 +5,7 @@ D = os.path.dirname(os.path.abspath(__file__)); cv2.setNumThreads(1)
 W, H = 1080, 1920; FPS = 24; CAUDA = 12
 src = open(f'{D}/cenas.py').read(); i = src.index('PLANOS = dict('); PLANOS = eval(src[i+9:src.index('\nFIM_CENA')]); FIM = {'p1c', 'p2d', 'p3f', 'p4d', 'p5c'}
 ORD = list(PLANOS); P = sys.argv[1]; SOL = {n: (json.load(open(f'{P}/{n}_sol.json')) if os.path.exists(f'{P}/{n}_sol.json') else {}) for n in ORD}
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); VIN = (1-.30*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.25)*1.9, 0, 1))[..., None]
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); VIN = (1-.20*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.25)*1.9, 0, 1))[..., None]
 h, w = 480, 270; sy, sx = np.mgrid[0:h, 0:w].astype(np.float32); sy /= h; sx /= w
 rng = np.random.default_rng(2); GRAO = [rng.normal(0, .0075, (H, W, 1)).astype(np.float32) for _ in range(5)]
 NEVE = {'p4a': 70, 'p4b': 60, 'p5a': 70, 'p5c': 55}; FL = rng.uniform(0, 1, (90, 5))
@@ -35,7 +35,7 @@ def plano(n, k):
         for a in FL[:NEVE[n]]:
             v = .05+.10*a[2]; X = (a[0]+t*(.05+.05*a[3])+.02*math.sin(t*2+a[4]*6)) % 1; Y = (a[1]+t*v) % 1; cv2.circle(q, (int(X*w*2*8), int(Y*h*2*8)), int((.8+1.9*a[2]**2)*8), .35+.5*a[3], -1, cv2.LINE_AA, 3)
         q = cv2.resize(cv2.GaussianBlur(q, (0, 0), .8), (W, H)); im = im+(1-im)*q[..., None]*.75
-    g = im.mean(2, keepdims=True); im = g+(im-g)*1.08; im = np.clip(im, 0, 1); im = im+.10*(im-.5)*4*im*(1-im)   # saturação + curva S
+    g = im.mean(2, keepdims=True); im = (g+(im-g)*1.14)*(1.07 if not sala else 1.12); im = np.clip(im, 0, 1); im = im+.20*(im-.5)*4*im*(1-im)   # saturação + curva S
     return im*VIN
 
 # ---------- textos ----------
