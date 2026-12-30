@@ -1,10 +1,12 @@
-import numpy as np,json
+import json,numpy as np
+MP=json.load(open('../el/mapa.json'));MT=lambda t:float(np.interp(t,MP['velho'],MP['novo']));inv=lambda t:float(np.interp(t,MP['novo'],MP['velho']))  # tempo original -> tempo da narração em uso
+FIM=MP['fim']
 from scipy.io import wavfile
 from scipy.signal import resample_poly,butter,sosfilt,fftconvolve
-SR=48000;N=int(SR*113);R=np.random.default_rng(7)
+SR=48000;N=int(SR*FIM);R=np.random.default_rng(7)
 mus=np.zeros((N+SR*4,2));sfx=np.zeros((N+SR*4,2))
 def add(b,x,t,g=1,pan=0):
-    i=int(t*SR);
+    i=int((MT(t) if b is sfx else t)*SR)
     if i<0 or i>=len(b):return
     x=x[:len(b)-i];l=np.cos((pan+1)*np.pi/4)*1.414;r=np.sin((pan+1)*np.pi/4)*1.414
     b[i:i+len(x),0]+=x*g*l;b[i:i+len(x),1]+=x*g*r
@@ -44,6 +46,7 @@ def whoosh(d=.35,lo=400,hi=3500):t=T(d);x=bp(R.normal(size=len(t)),lo,hi);return
 # ===== música =====
 # cômica (dó maior, 118 bpm), pizzicato + clarinete/marimba
 def comic(t0,t1,g=1,bpm=118,sad=False,tr=0):
+    t0,t1=MT(t0),MT(t1)
     b=60/bpm;ch=[(48,[60,64,67]),(45,[57,60,64]),(50,[57,62,65]),(43,[59,62,67])] if not sad else [(45,[57,60,64]),(41,[57,60,65]),(38,[57,62,65]),(40,[56,59,64])]
     mel=[[72,None,76,79,None,76,72,None],[69,None,72,76,None,72,69,71],[74,None,77,81,None,77,74,None],[79,77,74,None,71,None,67,None]]
     i=0;t=t0
@@ -63,6 +66,7 @@ comic(17.0,24.4,.85,bpm=126);comic(24.45,26.95,.7,bpm=100,sad=True)
 comic(27.0,28.9,1);comic(31.1,33.95,.65,bpm=92,sad=True)
 # cena 5: groove que cresce com os plins
 def groove(t0,t1,g=1,bpm=112,lvl=lambda t:1,root=(45,41,48,43)):
+    t0,t1=MT(t0),MT(t1);lv=lvl;lvl=lambda t:lv(inv(t))
     b=60/bpm;i=0;t=t0
     while t<t1-.02:
         L=lvl(t);r=root[(i//16)%4];st=i%16
@@ -80,6 +84,7 @@ def groove(t0,t1,g=1,bpm=112,lvl=lambda t:1,root=(45,41,48,43)):
 groove(34.0,40.95,.85,lvl=lambda t:.35+.5*(t-34)/7)
 # espião
 def spy(t0,t1,g=1):
+    t0,t1=MT(t0),MT(t1)
     b=60/132;i=0;t=t0;ln=[40,40,43,40,45,40,44,43]
     while t<t1-.02:
         add(mus,bass(ln[i%8],.22),t,.36*g)
@@ -92,7 +97,7 @@ def spy(t0,t1,g=1):
 spy(41.0,47.08)
 groove(50.0,59.95,.8,bpm=104,lvl=lambda t:.6)
 # 8: tensão baixa + coração
-add(mus,pad([33,40,45],7.2,420),60,.32);add(mus,pad([57,58],6.5,900),60.4,.035)
+add(mus,pad([33,40,45],MT(67.1)-MT(60),420),MT(60),.32);add(mus,pad([57,58],MT(66.9)-MT(60.4),900),MT(60.4),.035)
 def heart(t):
     for o,g in((0,1),(.19,.7)):x=T(.2);add(sfx,np.sin(2*np.pi*(46*x+3*(1-np.exp(-x*30))))*np.exp(-x*17),t+o,.75*g)
 t=60.2
@@ -100,12 +105,12 @@ while t<66.8:heart(t);t+=.86-.34*(t-60)/7
 groove(67.1,76.95,1,bpm=116,lvl=lambda t:.3+.6*(t-67)/10)
 groove(77.0,84.0,1.1,bpm=120,lvl=lambda t:.8+.3*(t-77)/7,root=(45,48,41,43))
 # 11: silêncio e depois um piano-marimba só
-add(mus,pad([45,52,57,60],5.2,700),84.95,.13)
-for k,(tt,m) in enumerate([(85.2,69),(85.9,72),(86.6,76),(88.1,74),(88.8,72),(89.4,69)]):add(mus,mar(m-0,1.0),tt,.10)
+add(mus,pad([45,52,57,60],MT(90)-MT(84.95)+.2,700),MT(84.95),.13)
+for k,(tt,n_) in enumerate([(85.2,69),(85.9,72),(86.6,76),(88.1,74),(88.8,72),(89.4,69)]):add(mus,mar(n_,1.0),MT(tt),.10)
 comic(90.0,96.9);
 groove(98.0,111.9,.9,bpm=112,lvl=lambda t:.7+.3*(t-98)/14)
-for m in(45,57,64,69,73,76):add(mus,mar(m,1.8)*1,112.0,.14);add(mus,bell(m+12,1.4),112.0+.02*(m%5),.05)
-add(mus,pad([45,57,61,64],1.0,1600),112.0,.2);add(mus,boom(1.0,55),112.0,.22)
+for q in(45,57,64,69,73,76):add(mus,mar(q,1.8)*1,MT(112.05),.14);add(mus,bell(q+12,1.4),MT(112.05)+.02*(q%5),.05)
+add(mus,pad([45,57,61,64],1.2,1600),MT(112.05),.2);add(mus,boom(1.0,55),MT(112.05),.22)
 # ===== efeitos =====
 def cutl(t,g=1):
     for k,(o,s) in enumerate([(0,1),(.09,.6),(.16,.45),(.21,.3),(.25,.2)]):
@@ -143,7 +148,7 @@ x=T(.5);add(sfx,sweep(500,900,.5)*np.minimum(1,x*20)*np.exp(-x*4)*.8,19.45,.10);
 for k in range(8):add(sfx,bell([88,91,93,88,91,93,88,96][k],.4),21.78+k*.09,.035,.4)
 x=T(.9);add(sfx,lp(np.sign(np.sin(2*np.pi*np.cumsum(70+25*np.sin(2*np.pi*1.2*x))/SR)),500)*np.sin(np.pi*x/.9)*bp(np.ones(len(x))+R.normal(size=len(x)),40,900),24.6,.05)
 # 4 balão esvaziando
-ding(27.15,1,79);d=1.65;x=T(d);f=np.interp(x,[0,.3,1.1,d],[520,760,430,150])*(1+.10*np.sin(2*np.pi*23*x)+.05*np.sin(2*np.pi*7*x));y=lp(np.sign(np.sin(2*np.pi*np.cumsum(f)/SR)),1900)*.5+bp(R.normal(size=len(x)),900,5000)*.35;add(sfx,y*np.minimum(1,x*30)*np.minimum(1,(d-x)*6),28.9,.17,.3)
+ding(27.15,1,79);d=MT(28.9+1.65)-MT(28.9);x=T(d);f=np.interp(x,[0,.3,1.1,d],[520,760,430,150])*(1+.10*np.sin(2*np.pi*23*x)+.05*np.sin(2*np.pi*7*x));y=lp(np.sign(np.sin(2*np.pi*np.cumsum(f)/SR)),1900)*.5+bp(R.normal(size=len(x)),900,5000)*.35;add(sfx,y*np.minimum(1,x*30)*np.minimum(1,(d-x)*6),28.9,.17,.3)
 add(sfx,mar(45,.6),30.55,.25);x=T(.12);add(sfx,lp(R.normal(size=len(x)),700)*np.exp(-x*40),33.3,.5)
 # 5 plins no ritmo (112 bpm) e vibração
 wh(35.2,.25,1.2);k=0;t=36.62
@@ -188,17 +193,17 @@ x=T(.12);add(sfx,lp(R.normal(size=len(x)),700)*np.exp(-x*40),92.95,.4);click(93.
 for k in range(14):x=T(.07);add(sfx,bp(R.normal(size=len(x)),2500,7000)*np.sin(np.pi*x/.07),95.3+k*.11,.045,.1)
 scratch(96.93,.5);cutl(97.68,1.3)
 wh(98.35,.25,.5);ding(98.75,1.1,86);add(sfx,mar(76,.4),101.95,.12);add(sfx,mar(81,.4),102.08,.12);ding(104.1,1.2,88)
-wh(105.0,.28,.4);powr(105.05,1);wh(106.4,.15);add(sfx,mar(76,.4),107.58,.16);add(sfx,mar(83,.4),107.68,.16);coin(107.7,1.5);wh(109.95,.14);add(sfx,mar(79,.4),110.05,.16);click(111.0,1.8);ding(111.08,1.5,84);ding(112.0,1.2,88)
+wh(105.0,.28,.4);powr(105.05,1);wh(106.4,.15);add(sfx,mar(76,.4),107.58,.16);add(sfx,mar(83,.4),107.68,.16);coin(107.7,1.5);wh(109.95,.14);add(sfx,mar(79,.4),110.05,.16);click(111.0,.6);ding(111.62,1.1,84)
 # ===== mixagem =====
 def rev(b,g=.12):
     n=int(.9*SR);ir=R.normal(size=(n,2))*np.exp(-np.arange(n)/SR*6.5)[:,None];ir=np.stack([bp(ir[:,0],250,6000),bp(ir[:,1],250,6000)],1);ir/=np.sqrt((ir**2).sum(0));return b+g*np.stack([fftconvolve(b[:,c],ir[:,c])[:len(b)] for c in(0,1)],1)
 # paradas secas da trilha
 for a,z in((3.95,7.0),(13.93,17.0),(47.08,50.0),(84.0,84.9),(96.93,98.0)):
-    i,j=int(a*SR),int(z*SR);f=int(.025*SR);mus[i:i+f]*=np.linspace(1,0,f)[:,None];mus[i+f:j]=0
+    i,j=int(MT(a)*SR),int(MT(z)*SR);f=int(.025*SR);mus[i:i+f]*=np.linspace(1,0,f)[:,None];mus[i+f:j]=0
 mus=rev(mus,.10)[:N];sfx=rev(sfx,.10)[:N]
-for a,z in((84.02,84.5),):mus[int(a*SR):int(z*SR)]*=.0
-sr,v=wavfile.read('../tts/narr.wav');v=resample_poly(v.astype(float),2,1)[:N];v=np.pad(v,(0,N-len(v)))
-v=hp(v,85);v=v+.35*bp(v,2500,6000,1)+.12*bp(v,120,260,1)
+for a,z in((84.02,84.5),):mus[int(MT(a)*SR):int(MT(z)*SR)]*=.0
+sr,v=wavfile.read('../el/v48.wav');v=np.concatenate([np.zeros(int(.30*SR)),v/32768.])[:N];v=np.pad(v,(0,N-len(v)))
+v=hp(v,75);v=v+.12*bp(v,2500,6000,1)
 e=np.sqrt(np.maximum(1e-9,lp(v**2,18,1)));e=np.maximum(e,1e-4);th=.09;v=v*np.where(e>th,(e/th)**(-.45),1);v/=np.sqrt((v[np.abs(v)>.01]**2).mean());v*=.155
 act=lp((np.abs(v)>.02).astype(float),6,1);act=np.clip(lp(act,3,1)*2.2,0,1)
 mus*=(1-.58*act)[:,None]*.86;sfx*=(1-.30*act)[:,None]*.95

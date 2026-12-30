@@ -1,4 +1,6 @@
-import json
+import json,numpy as np
+MP=json.load(open('el/mapa.json'));MT=lambda t:float(np.interp(t,MP['velho'],MP['novo']));inv=lambda t:float(np.interp(t,MP['novo'],MP['velho']))  # tempo original -> tempo da narração em uso
+FIM=MP['fim']
 from PIL import ImageFont,Image,ImageDraw
 TL=json.load(open('tts/timeline.json'));FD='fonts/'
 def ts(t):t=max(0,t);c=round(t*100);return f'{c//360000}:{c//6000%60:02d}:{c//100%60:02d}.{c%100:02d}'
@@ -11,6 +13,7 @@ def rr(w,h,r):
     k=r*.45;return f'm {r} 0 l {w-r} 0 b {w-k:.0f} 0 {w} {k:.0f} {w} {r} l {w} {h-r} b {w} {h-k:.0f} {w-k:.0f} {h} {w-r} {h} l {r} {h} b {k:.0f} {h} 0 {h-k:.0f} 0 {h-r} l 0 {r} b 0 {k:.0f} {k:.0f} 0 {r} 0'
 # etiquetas: lista de linhas; cada linha = [(trecho, t_entrada)]
 def label(a,b,lines,y=375,maxw=900,mz=104,pulses=()):
+    a,b=MT(a),MT(b);lines=[[(s,MT(t) if t else 0) for s,t in L] for L in lines];pulses=[MT(p) for p in pulses]
     full=[''.join(s for s,_ in L) for L in lines];z=min([mz]+[maxw/W(f,1) for f in full]);lh=z*1.16;h=int(lh*len(lines)+z*.42);w=int(max(W(f,z) for f in full)+z*.8)
     an=r'\fscx0\fscy60\t(0,130,\fscx112\fscy112)\t(130,220,\fscx97\fscy97)\t(220,290,\fscx100\fscy100)'
     for p in pulses:
@@ -43,6 +46,7 @@ label(110.42,113,[[('ME SEGUE',0)]],y=425,mz=92,pulses=[111.05,111.8])
 AV=['Conteúdo educativo. História ilustrativa. Trade envolve risco,','nem todos passam na avaliação e ganhos passados','não garantem ganhos futuros.'];z=29
 f2=ImageFont.truetype(FD+'Poppins-SemiBold.ttf',1000);K2=sum(f2.getmetrics())/1000*FK
 for a,b in((67,84),(98,113)):
+    a,b=MT(a),MT(b)
     w=int(max(W(x,z,'Poppins-SemiBold') for x in AV)+44);h=int(z*1.36*3+22)
     E(3,a,b,'Box',r'{\an5\pos(540,268)\1c%s\1a&H55&\p1}'%NAVY+rr(w,h,18))
     for i,x in enumerate(AV):E(4,a,b,'Aviso',r'{\an5\pos(540,%d)\fs%.1f}'%(268+(i-1)*z*1.36+1,z*K2)+x)
