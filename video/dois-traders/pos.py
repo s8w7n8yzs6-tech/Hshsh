@@ -57,8 +57,8 @@ def botao():
     im = Image.new('RGBA', (W, 230), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((250, 30, W-250, 190), 80, fill=(255, 178, 58, 255)); f = F('ExtraBold', 82); esp(d, (W/2+44, 139), 'SEGUIR', f, (20, 20, 40, 255), 2)
     d.rounded_rectangle((316, 103, 372, 117), 6, fill=(20, 20, 40, 255)); d.rounded_rectangle((337, 82, 351, 138), 6, fill=(20, 20, 40, 255)); return sombra(im, 16, .6)
 def seta():
-    im = Image.new('RGBA', (W, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.line((W/2-62, 32, W/2, 88, W/2+62, 32), fill=(255, 255, 255, 255), width=24, joint='curve')
-    for x, y in ((-62, 32), (62, 32)): d.ellipse((W/2+x-12, y-12, W/2+x+12, y+12), fill=(255, 255, 255, 255))
+    im = Image.new('RGBA', (W, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.line((W/2-62, 32, W/2, 88, W/2+62, 32), fill=(255, 178, 58, 255), width=24, joint='curve')
+    for x, y in ((-62, 32), (62, 32)): d.ellipse((W/2+x-12, y-12, W/2+x+12, y+12), fill=(255, 178, 58, 255))
     return sombra(im, 8, .8)
 def aviso():
     im = Image.new('RGBA', (W, 110), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = F('SemiBold', 27)
@@ -75,7 +75,7 @@ def textos(im, f):
     t = (f-1552)/FPS
     if t >= .05:
         im = cola(im, 'cartao', 150-60*(1-su((t-.05)/.45)), su((t-.05)/.3), .9+.1*mola((t-.05)/.5))
-        im = cola(im, 'aviso', 1690, su((t-.5)/.5)*.95)
+        im = cola(im, 'aviso', 1724, su((t-.5)/.5)*.95)
     u = (f-1680)/FPS
     if u >= .3:
         im = cola(im, 'botao', 1400, su((u-.3)/.2), mola((u-.3)/.45)*(1+.03*math.sin(u*6.5)))

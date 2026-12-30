@@ -341,5 +341,5 @@ def p6c():
         v = voz(f); a = suave(t, .15, .6); k = abs(math.sin(t*3.6))*.085*a
         T.pose((0, -.45, 0), .0, cab=(.05*math.sin(t*1.9), .05+.04*math.sin(t*3.6), .05*math.sin(t*1.6)), fala=v, sorriso=1.45, sobr=.5+.5*v, pisca=pisca(t, .2), resp=math.sin(t*2), inclina=.05*a,
                maos=tuple(lerp((sx*.31, -.2, .2), (sx*.21, -.42, .46-k), a) for sx in (-1, 1)), mao_rot=((.12, -.12, -1), (-.12, -.12, -1)) if a > .3 else (None, None), dedo=(a, a), polo=((-1.3, .4, .1), (1.3, .4, .1)))
-        camera(lerp((0, -4.2, 1.5), (0, -3.5, 1.45), suave(u)), lerp((0, 0, 1.25), (0, 0, 1.20), u), 33)
+        camera(lerp((0, -4.2, 1.5), (0, -3.9, 1.5), suave(u)), lerp((0, -.45, 1.41), (0, -.45, 1.45), suave(u)), 33)   # cabeça sempre abaixo do cartão
     return q
