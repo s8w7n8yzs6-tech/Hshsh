@@ -1,6 +1,6 @@
 # Dois traders, dois caminhos para crescer
 
-Vídeo vertical 1080×1920, 24 fps, 75 s. Animação 3D low-poly feita por código no Blender (Cycles, via `bpy`), com trilha e efeitos sintetizados.
+Vídeo vertical 2160×3840 (4K nativo), 24 fps, 75 s. Animação 3D low-poly feita por código no Blender (Cycles, via `bpy`), com trilha e efeitos sintetizados.
 
 | Arquivo | Função |
 |---|---|
