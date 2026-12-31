@@ -125,7 +125,7 @@ def p2d():
     dourado((-.35, .9, .16), (-.8, -.3, .5)); tr = Trilha(.24, .5, 9, parede=0, x1=20); m = montanha((-16, 175, -28), .95, giro=2.2); trilha_montanha(m); mar_nuvens(-10, 40, 160, 90, 16); A = Boneco('azul', 'pequena'); h = tr.h(0); horizonte(-34, 300, 5)
     luz_area((-2, -4, h+3), (0, 0, h+1.2), 60, (255, 206, 160), 2.5)
     def q(t, u, f):
-        k = suave(t, .5, 1.5); v = suave(t, .5, 3.6)
+        k = suave(t, .5, 1.5); v = suave(t, 0, 3.6)
         A.pose((0, 0, h), lerp(R_(35), R_(150), k), cab=(.45*k*(1-.5*k), lerp(.12, -.34, k), 0), maos=(None, lerp((.32, -.03, .02), (.26, -.12, .1), k)), pisca=pisca(t, .5), sobr=.6*k, resp=math.sin(t*2.5)*1.5, pes=((-.115, 0, 0), (.115, 0, 0)))
         camera(lerp((.9, -3.1, h+1.5), (.75, -4.6, h+.95), v), lerp((0, 0, h+1.35), (-.3, 6, h+4.1), v), lerp(38, 27, v))
     return q
