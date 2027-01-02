@@ -3,7 +3,7 @@
  {"s":"gancho","w":"A","t":"Caiu abaixo de quarenta e sete mil dólares. E tem um cano ligando uma coisa na outra. Vem ver!","c":"Caiu abaixo de US$ 47 mil. E tem um cano ligando uma coisa na outra. Vem ver!"},
  {"s":"ormuz","w":"A","t":"Em primeiro de janeiro, Estados Unidos e Israel voltaram a atacar o Irã. E o Irã fica do lado do Estreito de Ormuz.","c":"Em 1º de janeiro, Estados Unidos e Israel voltaram a atacar o Irã. E o Irã fica do lado do Estreito de Ormuz."},
  {"s":"ormuz","w":"B","t":"Esse corredorzinho aí?"},
- {"s":"ormuz","w":"A","t":"Por esse corredorzinho passa cerca de vinte por cento do petróleo do mundo.","c":"Por esse corredorzinho passa cerca de 20% do petróleo do mundo."},
+ {"s":"ormuz","w":"A","q":[4],"t":"Por esse corredorzinho passa cerca de vinte por cento do petróleo do mundo.","c":"Por esse corredorzinho passa cerca de 20% do petróleo do mundo."},
  {"s":"posto","w":"A","t":"Só com o medo do ataque, o barril subiu sete por cento em um dia. Passou de noventa dólares.","c":"Só com o medo do ataque, o barril subiu 7% em um dia. Passou de US$ 90."},
  {"s":"posto","w":"B","t":"E petróleo caro encarece tudo: gasolina, frete, comida."},
  {"s":"fed","w":"A","t":"Isso é inflação. Nos Estados Unidos, ela já está em três vírgula sete por cento. E quem cuida disso é o Féd, o banco central deles.","c":"Isso é inflação. Nos Estados Unidos, ela já está em 3,7%. E quem cuida disso é o Fed, o banco central deles."},
@@ -14,7 +14,7 @@
  {"s":"noite","w":"A","t":"Tem mais: o ataque veio num feriado, com as bolsas fechadas. O bitcoin não fecha nunca. Quem quis vender no susto, vendeu ali."},
  {"s":"noite","w":"B","t":"E quem estava alavancado foi liquidado, e empurrou o preço mais para baixo."},
  {"s":"nemsempre","w":"B","t":"Então, guerra é sempre bitcoin caindo?"},
- {"s":"nemsempre","w":"A","t":"Nem sempre. Em fevereiro do ano passado, no primeiro ataque, ele caiu uns seis por cento e se recuperou em poucas horas. E agora, parte da queda veio antes do ataque.","c":"Nem sempre. Em fevereiro do ano passado, no primeiro ataque, ele caiu uns 6% e se recuperou em poucas horas. E agora, parte da queda veio antes do ataque."},
- {"s":"final","w":"A","t":"Resumindo: guerra, petróleo, inflação, juros, bitcoin. Quer entender a próxima queda? Olha primeiro para o petróleo."},
+ {"s":"nemsempre","w":"A","q":[14],"t":"Nem sempre. Em fevereiro do ano passado, no primeiro ataque, ele caiu uns seis por cento e se recuperou em poucas horas. E agora, parte da queda veio antes do ataque.","c":"Nem sempre. Em fevereiro do ano passado, no primeiro ataque, ele caiu uns 6% e se recuperou em poucas horas. E agora, parte da queda veio antes do ataque."},
+ {"s":"final","w":"A","q":[3],"m":{"4":3.23,"5":4.0,"6":4.77,"10":5.77,"11":6.27},"t":"Resumindo: guerra, petróleo, inflação, juros, bitcoin. Quer entender a próxima queda? Olha primeiro para o petróleo."},
  {"s":"final","w":"B","t":"E eu aqui, olhando só o gráfico."}
 ]
